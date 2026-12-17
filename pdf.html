@@ -135,7 +135,12 @@ if (cls && window.EventSource) {
   const DB = `https://kol-kiosk-class-default-rtdb.europe-west1.firebasedatabase.app/classes/${cls}/state/lesson.json`;
   const srcOf = u => { try { return new URL(u, location.href).searchParams.get("src") || ""; } catch (e) { return ""; } };
   const apply = L => {
-    if (L && L.mode === "page" && srcOf(L.url || "") === src) {
+    // 🪟 דף זמני מעל החידון (17.12.2026): אחראית הדף הזמני מדפדפת (lesson.over.pg) – גם התצוגה בלוח עוקבת
+    if (L && L.over && srcOf(L.over.url || "") === src) {
+      const pg = +L.over.pg || 0;
+      K.lock(true); badge("🪟 דף זמני");
+      if (pg !== cur) go(K.n ? Math.min(pg, K.n - 1) : pg);
+    } else if (L && L.mode === "page" && srcOf(L.url || "") === src) {
       const pg = +L.pg || 0;
       K.lock(!L.free);
       badge(L.free ? "👨‍🏫 המורה פתח דפדוף חופשי" : "👨‍🏫 המורה מדפדף");
