@@ -42,6 +42,8 @@ const params = new URLSearchParams(location.search);
 const src = params.get("src") || "";
 const cls = (params.get("class") || "").match(/^\d{5}$/) ? params.get("class") : "";
 let doc = null, cur = 0, locked = false, rendering = 0, want = 0;
+// &p=100 – פותחים בעמוד 100 (ממספרים מ-1, כמו שהתלמידים רואים). מ-18.12.2026. במצב כיתה המורה עדיין קובע.
+{ const p = parseInt(params.get("p") || (location.hash.match(/^#(?:page=)?(\d+)$/) || [])[1] || "", 10); if (p > 0) want = cur = p - 1; }
 
 const K = window.KolBook = {
   n: 0,
@@ -118,6 +120,8 @@ async function load() {
   try {
     doc = await pdfjs.getDocument({
       url: src,
+      // מ-18.12.2026: טוענים רק את העמודים שמציגים (בקשות חלקיות), לא את כל הקובץ – 30 מחשבים על אותה רשת
+      disableAutoFetch: true, disableStream: true, rangeChunkSize: 262144,
       cMapUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/", cMapPacked: true,
       standardFontDataUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/"
     }).promise;
